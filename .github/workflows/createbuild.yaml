@@ -52,9 +52,14 @@ jobs:
  #     - name: JFrog Xray Audit command
  #       run: jf audit
         
-      - name: Build and Install Maven Project
+      - name: Build and Install Nuget Project
         run: jf dotnet restore --build-name=${{env.BUILD_NAME}} --build-number=${{env.BUILD_ID}}
 
+      - name: pack dotnet
+        run: |
+          dotnet pack
+          jf rt u "*.nupkg" ${{ env.NUGET_REPO }}/ --build-name=my-build --build-number=1
+        
       - name: Collect Env
         run: jf rt bce ${{env.BUILD_NAME}} ${{env.BUILD_ID}} 
 
