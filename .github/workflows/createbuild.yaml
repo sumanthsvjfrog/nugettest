@@ -57,7 +57,7 @@ jobs:
 
       - name: pack dotnet
         run: |
-          dotnet pack
+          jf dotnet pack
           jf rt u "*.nupkg" ${{ env.NUGET_REPO }}/ --build-name=${{env.BUILD_NAME}} --build-number=${{env.BUILD_ID}}
         
       - name: Collect Env
