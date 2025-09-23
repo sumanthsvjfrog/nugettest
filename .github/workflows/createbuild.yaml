@@ -9,7 +9,7 @@ permissions:
   packages: write # for uploading attestations.
   security-events: write # Required for uploading code scanning
   attestations: write
-  contents: read
+  contents: write
   
 jobs:
   build:
@@ -67,4 +67,4 @@ jobs:
         run: jf rt bag ${{env.BUILD_NAME}} ${{env.BUILD_ID}} 
 
       - name: Publish build
-        run: jf rt bp ${{env.BUILD_NAME}} ${{env.BUILD_ID}} --project=cgs
+        run: jf rt bp ${{env.BUILD_NAME}} ${{env.BUILD_ID}}
