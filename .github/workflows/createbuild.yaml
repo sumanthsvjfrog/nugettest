@@ -17,7 +17,7 @@ jobs:
     env:
       OIDC_PROVIDER: 'gitoidc'
       jpdMain: 'mainjpd'
-      JFCliVersion: '2.72.8'
+      JFCliVersion: '2.79.0'
       MAINJF_URL: 'https://psblr.jfrog.io'
       NUGET_REPO: 'cgs-nuget-virtual'
       BUILD_NAME: "nuget-build"
