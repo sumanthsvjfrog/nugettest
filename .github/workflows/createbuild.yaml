@@ -1,0 +1,65 @@
+name: "Nuget-Demo"
+
+on: 
+  workflow_dispatch:
+  
+permissions:
+  actions: read # For detecting the Github Actions environment.
+  id-token: write # for creating OIDC tokens for signing.
+  packages: write # for uploading attestations.
+  security-events: write # Required for uploading code scanning
+  attestations: write
+  contents: read
+  
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OIDC_PROVIDER: 'gitoidc'
+      jpdMain: 'mainjpd'
+      JFCliVersion: '2.72.8'
+      MAINJF_URL: 'https://psblr.jfrog.io'
+      NUGET_REPO: 'cgs-nuget-virtual'
+      BUILD_NAME: "nuget-build"
+      BUILD_ID: "${{github.run_number}}"
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .net
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup JFrog CLI for SAAS main
+        uses: jfrog/setup-jfrog-cli@v4
+        id: setup-cli-main
+        env:  
+          JF_URL: ${{ env.MAINJF_URL }}
+        with:
+          oidc-provider-name: ${{ env.OIDC_PROVIDER }}
+          custom-server-id: ${{ env.jpdMain }}
+          version: ${{ env.JFCliVersion }}
+
+      - name: Run JFrog CLI Ping
+        run: jf rt ping
+
+      - name: Configure Maven repositories in JFrog CLI
+        run: |
+          jf dotnetc --server-id-resolve=${{ env.jpdMain }} --repo-resolve=${{ env.NUGET_REPO }}
+
+ #     - name: JFrog Xray Audit command
+ #       run: jf audit
+        
+      - name: Build and Install Maven Project
+        run: jf dotnet restore --build-name=${{env.BUILD_NAME}} --build-number=${{env.BUILD_ID}}
+
+      - name: Collect Env
+        run: jf rt bce ${{env.BUILD_NAME}} ${{env.BUILD_ID}} 
+
+      - name: Collect VCS info
+        run: jf rt bag ${{env.BUILD_NAME}} ${{env.BUILD_ID}} 
+
+      - name: Publish build
+        run: jf rt bp ${{env.BUILD_NAME}} ${{env.BUILD_ID}} --project=cgs
