@@ -51,7 +51,8 @@ jobs:
 
  #     - name: JFrog Xray Audit command
  #       run: jf audit
-        
+
+  
       - name: Build and Install Nuget Project
         run: jf dotnet restore --build-name=${{env.BUILD_NAME}} --build-number=${{env.BUILD_ID}}
 
@@ -67,4 +68,4 @@ jobs:
         run: jf rt bag ${{env.BUILD_NAME}} ${{env.BUILD_ID}} 
 
       - name: Publish build
-        run: jf rt bp ${{env.BUILD_NAME}} ${{env.BUILD_ID}}
+        run: jf rt bp ${{env.BUILD_NAME}} ${{env.BUILD_ID}} --project=cgs
